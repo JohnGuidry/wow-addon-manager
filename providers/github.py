@@ -52,6 +52,10 @@ class GitHubProvider:
         info = self._get_release_info(repo_url)
         return info.get("tag_name") if info else None
 
+    def get_website_url(self, repo_url):
+        """Returns the GitHub repository URL."""
+        return repo_url
+
     def get_download_url(self, repo_url):
         info = self._get_release_info(repo_url)
         if not info:

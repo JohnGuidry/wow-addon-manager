@@ -109,12 +109,30 @@ class CurseForgeProvider:
     def get_latest_version(self, project_id):
         file_info = self._get_latest_file_info(project_id)
         if file_info:
-            # Use fileId or displayName as version. fileId is more reliable for comparison.
+            # Use fileId as version for reliability.
             return str(file_info.get("id"))
         return None
 
     def get_download_url(self, project_id):
         file_info = self._get_latest_file_info(project_id)
         if file_info:
-            return file_info.get("downloadUrl")
+            url = file_info.get("downloadUrl")
+            if not url:
+                # Fallback for restricted addons (allowModDistribution: false)
+                # Pattern: https://edge.forgecdn.net/files/{id_high}/{id_low}/{filename}
+                file_id = file_info.get("id")
+                file_name = file_info.get("fileName")
+                if file_id and file_name:
+                    import urllib.parse
+                    id_high = file_id // 1000
+                    id_low = file_id % 1000
+                    encoded_name = urllib.parse.quote(file_name)
+                    url = f"https://edge.forgecdn.net/files/{id_high}/{id_low:03d}/{encoded_name}"
+                    logger.info(f"Using CDN fallback URL for {project_id}: {url}")
+            return url
         return None
+
+    def get_website_url(self, project_id):
+        """Returns the CurseForge website URL for the addon."""
+        # Standard pattern, even if we don't have the slug, the ID-based URL usually redirects
+        return f"https://www.curseforge.com/wow/addons/{project_id}"

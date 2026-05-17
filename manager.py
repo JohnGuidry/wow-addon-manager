@@ -111,7 +111,9 @@ class AddonManager:
                         if download_url:
                             self._download_and_extract(name, download_url, latest_version, source, url or project_id)
                         else:
+                            website = provider.get_website_url(version_id) if hasattr(provider, 'get_website_url') else "the provider website"
                             print(f"Error: Could not find a download URL for {name} (version {latest_version}).")
+                            print(f"Please update manually at: {website}")
                     else:
                         print(f"{name} is up to date.")
                 else:
