@@ -61,12 +61,15 @@ class CurseForgeProvider:
         try:
             # gameVersionTypeId 517 is for WoW Retail
             url = f"{self.api_base}/mods/{project_id}/files"
-            params = {"gameVersionTypeId": 517, "pageSize": 1}
+            # Increase pageSize to find the latest Release version if newer Alpha/Beta exist
+            params = {"gameVersionTypeId": 517, "pageSize": 20}
             response = requests.get(url, params=params, headers=self.headers, timeout=self.timeout)
             if response.status_code == 200:
                 files = response.json().get("data", [])
                 if files:
-                    file_info = files[0]
+                    # Prefer Release (1) versions, fallback to whatever is first if no Release found
+                    release_files = [f for f in files if f.get("releaseType") == 1]
+                    file_info = release_files[0] if release_files else files[0]
                     self._cache[project_id] = file_info
                     return file_info
             else:

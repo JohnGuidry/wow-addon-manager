@@ -68,7 +68,7 @@ class TestCurseForgeProvider(unittest.TestCase):
         # Verify gameVersionTypeId 517 is in params
         args, kwargs = mock_get.call_args
         self.assertEqual(kwargs['params']['gameVersionTypeId'], 517)
-        self.assertEqual(kwargs['params']['pageSize'], 1)
+        self.assertEqual(kwargs['params']['pageSize'], 20)
 
     @patch('requests.get')
     def test_get_download_url(self, mock_get):

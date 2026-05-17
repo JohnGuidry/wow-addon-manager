@@ -104,13 +104,18 @@ class AddonManager:
             
             if provider and version_id:
                 latest_version = provider.get_latest_version(version_id)
-                if latest_version and latest_version != current_version:
-                    print(f"Updating {name} from {current_version} to {latest_version}")
-                    download_url = provider.get_download_url(version_id)
-                    if download_url:
-                        self._download_and_extract(name, download_url, latest_version, source, url or project_id)
+                if latest_version:
+                    if latest_version != current_version:
+                        print(f"Updating {name} from {current_version} to {latest_version}")
+                        download_url = provider.get_download_url(version_id)
+                        if download_url:
+                            self._download_and_extract(name, download_url, latest_version, source, url or project_id)
+                        else:
+                            print(f"Error: Could not find a download URL for {name} (version {latest_version}).")
+                    else:
+                        print(f"{name} is up to date.")
                 else:
-                    print(f"{name} is up to date.")
+                    print(f"Error: Failed to check for updates for {name}.")
             else:
                 print(f"Skipping {name}: Unknown source or missing ID.")
 
